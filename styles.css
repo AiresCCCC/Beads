@@ -5,7 +5,7 @@ h1,h2,h3,p{margin:0}h2{font-size:24px;letter-spacing:-.5px}h3{font-size:17px}
 button,select,input{font:inherit;color:inherit;border:0;background:none;outline:0}
 button,select{cursor:pointer}button,.row,nav,.controls,.actions,.bar,.libtop,.switch,.search,.brand,.sideHead,.float,.tabs,.foot,.option,.info{display:flex;align-items:center}
 button{justify-content:center;font-weight:500;gap:8px;white-space:nowrap;padding:0 11px;height:38px;min-width:36px;border-radius:10px;transition:background .16s,box-shadow .16s,transform .16s}
-button:hover{background:#ededf3}button:active{transform:scale(.975)}button:disabled{opacity:.4;cursor:default}
+button:hover{background:#ededf3}button:active{transform:scale(.975)}button:disabled,select:disabled{opacity:.4;cursor:default}
 button:focus-visible,select:focus-visible,input:focus-visible,.search:focus-within{box-shadow:0 0 0 3px #ad98ff77}
 button svg,.search svg{width:19px;height:19px;flex:none}
 [hidden]{display:none!important}i{width:1px;height:20px;background:var(--line);margin:0 9px}
@@ -97,8 +97,15 @@ dialog.wide{width:min(800px,94vw)}
 #swatches .qty{margin-left:auto}
 #swatches .row>button:first-child{flex:1;min-width:0;padding:0 6px;gap:5px}
 #swatches .row .chip{width:24px;height:24px}
-#swatches .soloToggle,#swatches .completionToggle,#swatches .more{flex:none;width:32px;min-width:32px;height:32px;padding:0;justify-content:center;color:#606070}
+#swatches .soloToggle,#swatches .completionToggle,#swatches .more{flex:none;width:32px;min-width:32px;padding:0;justify-content:center;color:#606070}
+#swatches .completionToggle,#swatches .more{height:32px}
 #swatches .on,#swatches .soloToggle[aria-pressed=true]{background:#f1edff;color:var(--p)}
+#swatches .row>button:first-child,#swatches .soloToggle{transition:background .16s,border-radius .2s ease,box-shadow .16s,transform .16s}
+#swatches .row>button:first-child.on:has(+ .soloToggle[aria-pressed=true]){border-top-right-radius:0;border-bottom-right-radius:0}
+#swatches .row>button:first-child.on+.soloToggle[aria-pressed=true]{border-top-left-radius:0;border-bottom-left-radius:0}
+@media(prefers-reduced-motion:reduce){
+ #swatches .row>button:first-child,#swatches .soloToggle{transition:none}
+}
 #swatches .completionToggle{color:#77778a}
 #swatches .completionToggle[aria-pressed=true]{background:#e4f4e9;color:#206c44}
 #swatches .soloToggle svg,#swatches .completionToggle svg{width:18px;height:18px}

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>豆格 · 拼豆工作室</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="styles.css?v=3"></head>
+<title>豆格 · 拼豆工作室</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="styles.css?v=5"></head>
 <body>
 <div id="home">
 <header><div class="wrap bar">
@@ -32,6 +32,7 @@
 <div class="row"><label for="guideStep">辅助线</label><select id="guideStep"><option value="4">4 格</option><option value="5">5 格</option><option value="6">6 格</option><option value="8">8 格</option><option value="10">10 格</option></select></div>
 <label class="check"><input type="checkbox" id="labels">显示色号</label>
 <label class="check"><input type="checkbox" id="outline">只显示轮廓</label>
+<label class="check"><input type="checkbox" id="mirror">左右镜像</label>
 </div>
 </div><button id="export" class="primary" data-icon="image">导出图纸</button></nav>
 </div></header>
@@ -44,6 +45,7 @@
 <button data-tool="fill" data-icon="fill" title="填充 F"></button>
 <button data-tool="pick" data-icon="pick" title="吸管 I"></button>
 <button data-tool="move" data-icon="move" title="移动 V 或按住空格"></button>
+<button id="lockEdit" data-icon="lock" title="锁定画布" aria-pressed="false"></button>
 </div>
 <div class="float" id="zoom"><button id="minus" data-icon="minus" title="缩小"></button><button id="fit" title="适应画布">100%</button><button id="plus" data-icon="plus" title="放大"></button><button id="soloColor" data-icon="x" title="恢复全部颜色" hidden><span></span></button></div>
 <button id="mobileColors" class="float"><span></span><b></b></button>
@@ -62,5 +64,5 @@
 </div></div>
 <dialog id="dialog" aria-labelledby="dialogTitle"></dialog><div id="pop" hidden></div><div id="toast" role="status" hidden></div>
 <input type="file" id="bds" accept=".bds" hidden><input type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=5"></script>
 </body></html>

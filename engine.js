@@ -4,6 +4,7 @@ export const codes=n=>Object.keys(palette).slice(0,n);
 export const color=(p,c)=>p.inks?.[c]||palette[c];
 export const number=n=>n.toLocaleString('en-US');
 export const compareCodes=new Intl.Collator('en',{numeric:true}).compare;
+export const mirrorColumn=(x,width,mirrored)=>mirrored?width-1-x:x;
 export function stats(p){
  const tally=new Map();
  for(const c of p.cells)if(c)tally.set(c,(tally.get(c)||0)+1);
@@ -752,7 +753,7 @@ export function drawChartGrid(g,{left,top,step,cols,rows,guideStep=4},visible){
  }
  g.restore();
 }
-export function sheet(p,guideStep=4){
+export function sheet(p,guideStep=4,mirrored=false){
  const tally=stats(p).sort(([a],[b])=>compareCodes(a,b)),w=p.width,h=p.height;
  const s=Math.min(54,Math.floor(5650/Math.max(w,h))),W=Math.max(1200,w*s+200),left=(W-w*s)/2,top=175+s;
  const cols=Math.min(9,Math.floor((W-160)/222)),bottom=top+h*s,H=bottom+170+Math.ceil(tally.length/cols)*52;
@@ -764,7 +765,7 @@ export function sheet(p,guideStep=4){
  txt(p.name+'  ·  MARD '+p.palette+' 拼豆图纸',80,66,50,'left');
  txt(w+' 列 × '+h+' 行    '+tally.length+' 色    '+number(p.cells.filter(Boolean).length)+' 颗    空格留空',80,128,28,'left');
  p.cells.forEach((code,i)=>{if(!code)return;
-  let x=left+(i%w)*s,y=top+Math.floor(i/w)*s,col=color(p,code);
+  const x=left+mirrorColumn(i%w,w,mirrored)*s,y=top+Math.floor(i/w)*s,col=color(p,code);
   g.fillStyle=col;g.fillRect(x,y,s,s);txt(code,x+s/2,y+s/2+1,Math.round(s*.38),'center',ink(col),s-2)
  });
  drawChartGrid(g,{left,top,step:s,cols:w,rows:h,guideStep});

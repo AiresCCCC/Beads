@@ -1,6 +1,6 @@
-import {codes,color,ink,stats,number,compareCodes,colorFamilies,colorFamily,validate,project,reducePalette,flood,convert,simplifyOutline,outlineColorCounts,canvasPreview,fusedPreview,drawChartGrid,sheet,roundEyesV1,palette} from './engine.js?v=3';
+import {codes,color,ink,stats,number,compareCodes,colorFamilies,colorFamily,validate,project,reducePalette,flood,convert,simplifyOutline,outlineColorCounts,canvasPreview,fusedPreview,drawChartGrid,mirrorColumn,sheet,roundEyesV1,palette} from './engine.js?v=5';
 import {samples} from './art.js?v=3';
-import {chartProject} from './chart.js?v=3';
+import {chartProject} from './chart.js?v=5';
 import {petV1,petProject} from './skill/bead-pattern/scripts/pet.mjs?v=3';
 const $=id=>document.getElementById(id), all=s=>Array.from(document.querySelectorAll(s));
 const paths={
@@ -23,6 +23,7 @@ const paths={
  fill:'M3 11l8-8 9 9-8 8q-1 1-2 0l-7-7q-1-1 0-2ZM4 2l8 8M3 12h16M20 16q-4 6 0 6t0-6',
  pick:'M14 6l3-3a3 3 0 0 1 4 4l-3 3m-7-5 8 8m-6-6L4 16l-1 5 5-1 9-9',
  move:'M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4',
+ lock:'M7 10V7a5 5 0 1 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 14v3',
  copy:'M9 9h12v12H9ZM15 5V3H3v12h2',
  trash:'M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7'
 };
@@ -400,6 +401,7 @@ document.ondrop=e=>{e.preventDefault();acceptFile(e.dataTransfer.files[0])};
 document.onpaste=e=>acceptFile(e.clipboardData.files[0]);
 
 const cv=$('paint'),ctx=cv.getContext('2d'),mobile=()=>innerWidth<=760;
+const toolButtons=all('[data-tool]'),paintTools=new Set(['pen','eraser','fill']),lockButton=$('lockEdit');
 const displaySettings=$('displaySettings'),displayOptions=$('displayOptions'),guideStep=$('guideStep');
 const guidePreference='bead-studio-guide-step';
 try{
@@ -414,15 +416,15 @@ document.addEventListener('pointerdown',e=>{
  if(!displayOptions.hidden&&!displaySettings.parentElement.contains(e.target))setDisplaySettingsOpen(false);
 });
 let history=[],future=[],selected='H7',allColors=false,tool='move',space=false,labels=false;
-let isolatedColor=null,outlineOnly=false;
+let isolatedColor=null,outlineOnly=false,mirrored=false,editLocked=false;
 let z=1,baseZ=1,ox=0,oy=0,drag=null,pinch=null,touches=new Map();
 function edit(p){
  current=p;history=[];future=[];selected='H7';allColors=!p.cells.some(Boolean);labels=false;space=false;
- isolatedColor=null;outlineOnly=false;setDisplaySettingsOpen(false);syncCanvasView();
+ isolatedColor=null;outlineOnly=false;mirrored=false;setDisplaySettingsOpen(false);syncCanvasView();
  $('sidebar').classList.remove('show');$('find').value='';
  $('title').textContent=p.name;$('editor').hidden=false;$('home').hidden=true;
  document.title=p.name+' · 豆格';window.scrollTo(0,0);
- selectTool('move');panel();fit();
+ setEditLock(false);selectTool('move');panel();fit();
 }
 $('back').onclick=()=>{finish();setDisplaySettingsOpen(false);current=null;$('editor').hidden=true;$('home').hidden=false;document.title='豆格 · 拼豆工作室';render()};
 $('title').onclick=()=>rename(current);
@@ -441,10 +443,10 @@ $('fused').onclick=()=>{
  };
 };
 $('export').onclick=async()=>{
- const p=current,spacing=+guideStep.value,btn=$('export');btn.disabled=true;
+ const p=current,spacing=+guideStep.value,mirror=mirrored,btn=$('export');btn.disabled=true;
  try{
   await new Promise(r=>setTimeout(r,20));
-  const out=sheet(p,spacing);
+  const out=sheet(p,spacing,mirror);
   await downloadPNG(out,p.name+'-MARD'+p.palette+'.png');toast('图纸已生成 · '+out.width+' × '+out.height)
  }catch(e){toast(e.message)}finally{btn.disabled=false}
 };
@@ -458,7 +460,7 @@ function changed(){
  if(isolatedColor&&!current.cells.includes(isolatedColor)){isolatedColor=null;syncCanvasView()}
  persist(current);draw();panel()
 }
-function restore(a,b){if(!a.length||drag)return;b.push(state());Object.assign(current,a.pop());changed()}
+function restore(a,b){if(editLocked||!a.length||drag)return;b.push(state());Object.assign(current,a.pop());changed()}
 $('undo').onclick=()=>restore(history,future);$('redo').onclick=()=>restore(future,history);
 function swatchButton(c,num){
  const col=color(current,c),b=document.createElement('button');
@@ -511,8 +513,17 @@ function renderUsedColors(el,tally,q){
   const row=document.createElement('div'),solo=document.createElement('button'),more=document.createElement('button');
   solo.className='soloToggle';solo.dataset.code=c;solo.title='单独显示 '+c;solo.innerHTML=icon('eye');
   solo.setAttribute('aria-label',solo.title);solo.setAttribute('aria-pressed',isolatedColor===c);
-  solo.onclick=()=>{setCanvasView(isolatedColor===c?null:c);$('sidebar').classList.remove('show')};
-  row.className='row';more.className='more';more.title=c+' 的颜色操作';more.innerHTML=icon('more');
+  solo.onclick=async()=>{
+   const enable=isolatedColor!==c;
+   setCanvasView(enable?c:null);
+   if(mobile()&&enable&&selected===c){
+    const animations=solo.getAnimations?.()??[];
+    if(animations.length)await Promise.allSettled(animations.map(animation=>animation.finished));
+    if(!solo.isConnected||isolatedColor!==c||selected!==c)return;
+   }
+   $('sidebar').classList.remove('show');
+  };
+  row.className='row';more.className='more';more.title=c+' 的颜色操作';more.innerHTML=icon('more');more.disabled=editLocked;
   more.onclick=()=>menu(more,[
    ['替换 '+c,'pen',()=>replace(c,num)],['删除 '+c,'trash',()=>replace(c,num,true)]
   ]);
@@ -520,7 +531,8 @@ function renderUsedColors(el,tally,q){
  }
 }
 function panel(resetScroll=false){
- $('pal').value=current.palette;$('undo').disabled=!history.length;$('redo').disabled=!future.length;
+ $('pal').value=current.palette;$('pal').disabled=editLocked;
+ $('undo').disabled=editLocked||!history.length;$('redo').disabled=editLocked||!future.length;
  const tint=color(current,selected);
  $('active').innerHTML=`<span class="chip" style="--c:${tint}"></span><b>${selected}</b><small>${tint.toUpperCase()}</small>`;
  $('mobileColors').firstChild.style.setProperty('--c',tint);$('mobileColors').lastChild.textContent=selected;
@@ -542,6 +554,7 @@ $('all').onclick=()=>{allColors=true;$('find').value='';panel(true)};
 $('usedSort').onchange=$('allGroup').onchange=()=>panel(true);
 $('find').oninput=()=>{if(!current.cells.some(Boolean))allColors=true;panel(true)};
 $('pal').onchange=()=>{
+ if(editLocked){$('pal').value=current.palette;return}
  const n=+$('pal').value,old=state(),allowed=codes(n),extra=stats(current).filter(([c])=>!allowed.includes(c));
  const apply=()=>{current.cells=reducePalette(current,n);current.palette=n;commit(old)};
  if(!extra.length)return apply();
@@ -551,6 +564,7 @@ $('pal').onchange=()=>{
 $('mobileColors').onclick=()=>$('sidebar').classList.add('show');
 $('closeSide').onclick=()=>$('sidebar').classList.remove('show');
 function replace(from,num,remove=false){
+ if(editLocked)return;
  let to=null;
  modal(remove?'删除 '+from:'替换 '+from,remove?`<p>将清除全图 ${number(num)} 颗 ${from}，保留空格。</p>`:`<p>选择新色号，替换全图 ${number(num)} 颗 ${from}。</p><input id="filter" class="field" placeholder="输入目标色号"><div id="targets"></div>`,remove?'全部删除':'全部替换',()=>{
   if(!remove&&!to)throw Error('请选择新色号');
@@ -572,10 +586,19 @@ function replace(from,num,remove=false){
  $('filter').oninput=()=>{const v=$('filter').value.trim().toUpperCase();to=codes(current.palette).includes(v)&&v!==from?v:null;show()};show();$('filter').focus()
 }
 function selectTool(t){
- tool=t;for(const b of all('[data-tool]'))b.classList.toggle('on',b.dataset.tool===t);
+ if(editLocked&&paintTools.has(t))return;
+ tool=t;for(const b of toolButtons)b.classList.toggle('on',b.dataset.tool===t);
  cv.style.cursor=t==='move'||space?'grab':'crosshair'
 }
-for(const b of all('[data-tool]'))b.onclick=()=>selectTool(b.dataset.tool);
+for(const b of toolButtons)b.onclick=()=>selectTool(b.dataset.tool);
+function setEditLock(locked){
+ editLocked=locked;
+ lockButton.classList.toggle('on',locked);lockButton.setAttribute('aria-pressed',locked);
+ lockButton.title=locked?'解锁画布':'锁定画布';
+ for(const b of toolButtons)b.disabled=locked&&paintTools.has(b.dataset.tool);
+ if(locked&&paintTools.has(tool))selectTool('move');
+}
+lockButton.onclick=()=>{finish();pop.hidden=true;setEditLock(!editLocked);panel()};
 function fit(){
  if(!current)return;
  const {clientWidth:w,clientHeight:h}=cv;
@@ -583,7 +606,7 @@ function fit(){
  ox=(w-current.width*z)/2;oy=(h-current.height*z)/2-(mobile()?0:23);draw()
 }
 function syncCanvasView(){
- $('outline').checked=outlineOnly;$('labels').checked=labels;
+ $('outline').checked=outlineOnly;$('labels').checked=labels;$('mirror').checked=mirrored;
  for(const b of all('#swatches .soloToggle'))b.setAttribute('aria-pressed',b.dataset.code===isolatedColor);
  const solo=$('soloColor');solo.hidden=!isolatedColor;
  if(isolatedColor){
@@ -598,7 +621,7 @@ function drawIsolatedColorEdges(x1,y1,x2,y2){
  const {width,height,cells}=current;
  const filled=(x,y)=>{
   if(x<0||y<0||x>=width||y>=height)return false;
-  return cells[y*width+x]===isolatedColor;
+  return cells[y*width+mirrorColumn(x,width,mirrored)]===isolatedColor;
  };
  ctx.save();ctx.strokeStyle='#7051e59c';
  ctx.lineWidth=Math.min(2,Math.max(.85,z*.16));ctx.lineCap='square';ctx.beginPath();
@@ -624,7 +647,7 @@ function draw(){
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=Math.min(22,Math.round(z*.4))+'px Arial';
  const completed=labels&&z>=15?new Set(current.completedColors):null;
  for(let y=y1;y<y2;y++)for(let x=x1;x<x2;x++){
-  const i=y*cols+x,c=cells[i];if(!c)continue;
+  const i=y*cols+mirrorColumn(x,cols,mirrored),c=cells[i];if(!c)continue;
   if(outlineOnly&&x>0&&x<cols-1&&cells[i-1]&&cells[i+1]&&cells[i-cols]&&cells[i+cols])continue;
   const l=ox+x*z,t=oy+y*z,fill=color(current,c),dimmed=isolatedColor&&c!==isolatedColor;
   ctx.globalAlpha=dimmed ? .15 : 1;ctx.fillStyle=fill;ctx.fillRect(l,t,z+.16,z+.16);
@@ -646,6 +669,7 @@ guideStep.onchange=()=>{
 $('labels').onchange=()=>{labels=$('labels').checked;if(labels&&z<22)zoom(22/z);else draw()};
 $('soloColor').onclick=()=>setCanvasView();
 $('outline').onchange=()=>setCanvasView(null,$('outline').checked);
+$('mirror').onchange=()=>{finish();mirrored=$('mirror').checked;draw()};
 window.addEventListener('resize',fit);
 cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0016),e.offsetX,e.offsetY)};
 cv.oncontextmenu=e=>e.preventDefault();
@@ -656,7 +680,8 @@ function dual(){
  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
 }
 function mark(e){
- const x=Math.floor((e.offsetX-ox)/z),y=Math.floor((e.offsetY-oy)/z),w=current.width;
+ const col=Math.floor((e.offsetX-ox)/z),y=Math.floor((e.offsetY-oy)/z),w=current.width;
+ const x=mirrorColumn(col,w,mirrored);
  if(x<0||x>=w||y<0||y>=current.height){drag.end=null;return}
  const i=x+w*y,arr=current.cells;
  if(drag.action==='pick'){
@@ -673,13 +698,14 @@ function mark(e){
 }
 cv.onpointerdown=e=>{
  if(drag&&e.pointerType!=='touch')return;
+ const action=space||e.button===1?'move':e.button===2?'eraser':tool;
+ if(editLocked&&paintTools.has(action))return;
  $('sidebar').classList.remove('show');cv.setPointerCapture(e.pointerId);touches.set(e.pointerId,point(e));
  if(touches.size>1){
   if(drag?.old){Object.assign(current,drag.old);draw()}
   drag=null;pinch=dual();return
  }
- const action=space||e.button===1?'move':e.button===2?'eraser':tool;
- drag={...point(e),action,old:action==='move'?null:state()};
+ drag={...point(e),action,old:paintTools.has(action)?state():null};
  if(action!=='move')mark(e)
 };
 cv.onpointermove=e=>{
