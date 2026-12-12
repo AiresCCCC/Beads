@@ -1,0 +1,14 @@
+{
+  "id": "round-eyes-v1",
+  "palette": 221,
+  "size": 64,
+  "colors": 24,
+  "removeBackground": true,
+  "chibi": true,
+  "eyeLights": true,
+  "eyes": {
+    "wide": ["hhkbb..", "hkkkks.", "moiwok.", "mitiibs", "btglis.", "ssttss."],
+    "narrow": ["..bhh..", ".sshkh.", ".silihk", ".stliwh", ".sltsh.", ".ssmhh."],
+    "front": [".kkk.", "oiwio", "bitib", "stgts", "sstss"]
+  }
+}

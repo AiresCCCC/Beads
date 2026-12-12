@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+
+# Local artwork, test references and generated packages
+/*.jpg
+/*.jpeg
+/*.png
+*.bds
+!/examples/calico-bright.bds
+!/examples/columbina-simplified.bds
+/三花猫头像/
+/眯眼三花猫/
+/紫羽少女/
+/红格三花猫/
+/茶杯少女/
+/薄荷眼三花猫/
+/releases/
+/skill/bead-pattern.zip
+/豆格离线版.html

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>豆格 · 拼豆工作室</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="styles.css"></head>
+<body>
+<div id="home">
+<header><div class="wrap bar">
+<div class="brand"><img src="logo.svg" alt="">豆格<span>Bead Studio</span></div>
+<nav><button id="help" title="使用帮助" data-icon="help" aria-label="使用帮助"></button><button id="settings" data-icon="settings" title="AI 设置" hidden><span>AI 设置</span></button><i></i><button class="border" id="import" data-icon="import">导入工程</button></nav>
+</div></header>
+<main class="wrap">
+<section class="hero"><div class="photo"></div><div class="intro">
+<h1>拼豆工作室</h1>
+<div class="actions"><button id="from" class="primary" data-icon="spark">图片转图纸</button><button class="white" id="new" data-icon="plus">新建画布</button><button class="white" id="readChart" data-icon="grid">图纸图片转工程</button></div></div></section>
+<section class="library">
+<div class="libtop"><h2>我的工程</h2>
+<div class="controls"><label class="search" data-icon="search"><input type="search" id="query" placeholder="搜索工程" aria-label="搜索工程"></label>
+<button id="order" data-icon="sort" title="切换排序"><span>最近编辑</span></button>
+<div class="switch"><button data-icon="grid" class="on" id="grid" title="网格视图" aria-label="网格视图"></button><button data-icon="list" id="list" title="列表视图" aria-label="列表视图"></button></div>
+</div></div>
+<div id="projects"></div>
+</section>
+</main></div>
+<div id="editor" hidden>
+<header><div class="bar">
+<div class="row"><button id="back" data-icon="back" title="回到工程库" aria-label="回到工程库"></button><i></i><button id="title"></button><small id="saved">已保存</small></div>
+<p id="projectInfo"></p>
+<nav><button data-icon="undo" id="undo" title="撤销 Ctrl+Z"></button><button data-icon="redo" id="redo" title="重做 Ctrl+Y"></button><i></i><button id="fused" data-icon="eye" title="烫后预览"><span>烫后预览</span></button><button id="save" data-icon="download" title="导出 .bds 工程"><span>保存工程</span></button>
+<div class="displayControls">
+<button id="displaySettings" data-icon="settings" title="显示设置" aria-expanded="false" aria-controls="displayOptions"><span>显示设置</span></button>
+<div id="displayOptions" role="group" aria-label="显示设置" hidden>
+<div class="row"><label for="guideStep">辅助线</label><select id="guideStep"><option value="4">4 格</option><option value="5">5 格</option><option value="6">6 格</option><option value="8">8 格</option><option value="10">10 格</option></select></div>
+<label class="check"><input type="checkbox" id="labels">显示色号</label>
+<label class="check"><input type="checkbox" id="outline">只显示轮廓</label>
+</div>
+</div><button id="export" class="primary" data-icon="image">导出图纸</button></nav>
+</div></header>
+<div class="workspace">
+<section id="board">
+<canvas id="paint"></canvas>
+<div id="tools" class="float">
+<button data-tool="pen" data-icon="pen" title="画笔 B"></button>
+<button data-tool="eraser" data-icon="eraser" title="橡皮 E"></button>
+<button data-tool="fill" data-icon="fill" title="填充 F"></button>
+<button data-tool="pick" data-icon="pick" title="吸管 I"></button>
+<button data-tool="move" data-icon="move" title="移动 V 或按住空格"></button>
+</div>
+<div class="float" id="zoom"><button id="minus" data-icon="minus" title="缩小"></button><button id="fit" title="适应画布">100%</button><button id="plus" data-icon="plus" title="放大"></button><button id="soloColor" data-icon="x" title="恢复全部颜色" hidden><span></span></button></div>
+<button id="mobileColors" class="float"><span></span><b></b></button>
+</section>
+<aside id="sidebar">
+<div class="sideHead"><h3>色卡</h3><select id="pal"><option value="221">MARD 221</option><option value="291">MARD 291</option></select><button data-icon="x" id="closeSide" aria-label="关闭色卡"></button></div>
+<div id="active"></div>
+<div class="tabs"><button id="used" class="on" aria-pressed="true">已用颜色</button><button id="all" aria-pressed="false">全部色号</button></div>
+<div class="paletteControls">
+<label class="search" data-icon="search"><input type="search" id="find" placeholder="搜索色号" aria-label="搜索色号"></label>
+<select id="usedSort" aria-label="已用颜色排序"><option value="quantity">按用量排序</option><option value="code">按色号排序</option></select>
+<select id="allGroup" aria-label="全部色号分组" hidden><option value="code">按色号分组</option><option value="family">按颜色分组</option></select>
+</div>
+<div id="swatches"></div>
+</aside>
+</div></div>
+<dialog id="dialog" aria-labelledby="dialogTitle"></dialog><div id="pop" hidden></div><div id="toast" role="status" hidden></div>
+<input type="file" id="bds" accept=".bds" hidden><input type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
+<script type="module" src="app.js"></script>
+</body></html>
