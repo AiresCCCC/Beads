@@ -1,8 +1,7 @@
-import {codes,color,ink,stats,number,compareCodes,colorFamilies,colorFamily,validate,project,reducePalette,flood,convert,simplifyOutline,outlineColorCounts,canvasPreview,fusedPreview,drawChartGrid,sheet,roundEyesV1} from './engine.js';
-import {samples} from './art.js';
-import {chartProject} from './chart.js';
-import {palette} from './engine.js';
-import {petV1,petProject} from './skill/bead-pattern/scripts/pet.mjs';
+import {codes,color,ink,stats,number,compareCodes,colorFamilies,colorFamily,validate,project,reducePalette,flood,convert,simplifyOutline,outlineColorCounts,canvasPreview,fusedPreview,drawChartGrid,sheet,roundEyesV1,palette} from './engine.js?v=3';
+import {samples} from './art.js?v=3';
+import {chartProject} from './chart.js?v=3';
+import {petV1,petProject} from './skill/bead-pattern/scripts/pet.mjs?v=3';
 const $=id=>document.getElementById(id), all=s=>Array.from(document.querySelectorAll(s));
 const paths={
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2 M12 17h.01',

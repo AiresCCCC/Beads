@@ -1,4 +1,4 @@
-import {codes,compareCodes,palette,validate} from './engine.js';
+import {codes,compareCodes,palette,validate} from './engine.js?v=3';
 
 function chartPixels(image){
  const scale=Math.min(1,3600/Math.max(image.width,image.height));
